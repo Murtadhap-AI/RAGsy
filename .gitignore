@@ -1,0 +1,16 @@
+# البيانات — لا ترفعها على GitHub
+data/*.md
+data/*.txt
+data/*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# ChromaDB
+chroma/
+*.db
