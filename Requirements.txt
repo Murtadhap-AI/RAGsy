@@ -1,3 +1,14 @@
-ollama
-chromadb
-rank-bm25
+openai>=1.60.0
+fastembed>=0.5.0
+chromadb>=0.5.20
+rank-bm25>=0.2.2
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+python-dotenv>=1.0.1
+
+# قراءة المستندات
+pypdf>=5.1.0
+python-docx>=1.1.2
+python-pptx>=1.0.2
+openpyxl>=3.1.5

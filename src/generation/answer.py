@@ -1,39 +1,67 @@
-import ollama
-from config import CHAT_MODEL
-from src.generation.query_expansion import generate_multi_query, generate_answer
-from src.retrieval.Hy_search import hybrid_search
+"""منسّق الـ pipeline — 3 استدعاءات LLM لكل سؤال بدل 23.
+
+  1. expand()               → توسيع + HyDE (استدعاء واحد)
+  2. multi_hybrid_search()  → محلي بالكامل، صفر شبكة
+  3. rerank()               → استدعاء واحد لكل المرشحين
+  4. الجواب النهائي         → استدعاء واحد (مع دعم البث)
+"""
+
+from config import CHAT_MODEL, RERANK_TOP_N
+from src.generation.query_expansion import expand
+from src.llm.client import chat_stream, chat_text
+from src.retrieval.Hy_search import multi_hybrid_search
 from src.retrieval.reranker import rerank
 
+_SYSTEM = (
+    "You answer strictly from the provided context. "
+    "If the context does not contain the answer, say so plainly instead of guessing. "
+    "Answer in English."
+)
 
-def ask(collection, bm25, chunks, question):
-    multi_query = generate_multi_query(question)
-    all_quiery = [question] + multi_query
+_NO_CONTEXT = "No indexed content matched this question. Please upload a document first."
 
-    hy_doc = generate_answer(question)
-    all_quiery.append(hy_doc)
 
-    all_result = []
+async def build_context(index, question, top_n=RERANK_TOP_N):
+    """المراحل من التوسيع للـ rerank — مشتركة بين الوضع العادي ووضع البث."""
+    queries, hyde = await expand(question)
 
-    for query in all_quiery:
-        result = hybrid_search(query, bm25, chunks, collection)
-        all_result.extend(result)
+    all_queries = [question] + queries
+    if hyde:
+        all_queries.append(hyde)
 
-    unique_results = list(dict.fromkeys(all_result))
+    candidates = multi_hybrid_search(all_queries, index)
+    if not candidates:
+        return []
 
-    reranked_result = rerank(question, unique_results, top_n=4)
+    return await rerank(question, candidates, top_n=top_n)
 
-    context = "\n\n".join(reranked_result)
 
-    response = ollama.chat(
-        model=CHAT_MODEL,
-        messages=[
-            {
-                "role": "user",
-                "content": f"Based on the following context, please answer the question strictly in English.\n\nContext:\n{context}\n\nQuestion: {question}"
-            }
-        ]
-    )
+def _messages(context, question):
+    return [
+        {"role": "system", "content": _SYSTEM},
+        {
+            "role": "user",
+            "content": f"Context:\n{context}\n\nQuestion: {question}",
+        },
+    ]
 
-    ollama.chat(model=CHAT_MODEL, keep_alive=0)
 
-    return response["message"]["content"]
+async def ask(index, question, top_n=RERANK_TOP_N):
+    passages = await build_context(index, question, top_n)
+    if not passages:
+        return _NO_CONTEXT
+
+    context = "\n\n---\n\n".join(passages)
+    return await chat_text(_messages(context, question), model=CHAT_MODEL, max_tokens=1024)
+
+
+async def ask_stream(index, question, top_n=RERANK_TOP_N):
+    """نفس المسار بس يبث الجواب — المستخدم يشوف أول كلمة فوراً."""
+    passages = await build_context(index, question, top_n)
+    if not passages:
+        yield _NO_CONTEXT
+        return
+
+    context = "\n\n---\n\n".join(passages)
+    async for piece in chat_stream(_messages(context, question), model=CHAT_MODEL, max_tokens=1024):
+        yield piece

@@ -1,21 +1,36 @@
-from src.ingestion.loader import fr_schunks
+import asyncio
+import os
+
+from src.generation.answer import ask, ask_stream
 from src.ingestion.chunker import chunksfile
-from src.retrieval.embedder import bulid_index
-from src.generation.answer import ask
+from src.ingestion.loader import fr_schunks
+from src.retrieval.embedder import bulid_index, load_index
+
+__all__ = ["setup", "ask_question", "ask_question_stream", "load_index"]
 
 
-def setup(file_name):
+def setup(file_name, reset=False):
+    """يقرأ ملفاً، يقطّعه، ويضيفه للفهرس الدائم. يرجّع Index."""
     text = fr_schunks(file_name)
-    chunkes = chunksfile(text)
-    collection, bm25 = bulid_index(chunkes)
-    return collection, bm25, chunkes
+    chunks = chunksfile(text)
+    source = os.path.basename(file_name)
+    return bulid_index(chunks, source=source, reset=reset)
 
 
-def ask_question(collection, bm25, chunks, question):
-    return ask(collection, bm25, chunks, question)
+async def ask_question(index, question):
+    return await ask(index, question)
+
+
+def ask_question_stream(index, question):
+    return ask_stream(index, question)
+
+
+async def _main():
+    index = setup(os.path.join("data", "medications_database.md"))
+    print(f"indexed chunks: {len(index)}")
+    answer = await ask_question(index, "What is Metformin used for?")
+    print(answer)
 
 
 if __name__ == "__main__":
-    collection, bm25, chunks = setup("data/medications_database.md")
-    answer = ask_question(collection, bm25, chunks, "What is Metformin used for?")
-    print(answer)
+    asyncio.run(_main())

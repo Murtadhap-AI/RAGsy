@@ -1,34 +1,155 @@
-import ollama
+"""الفهرسة: FastEmbed محلي (ONNX/CPU) + Chroma دائم + BM25.
+
+فروق جوهرية عن النسخة القديمة:
+  * نموذج الـ embedding يتحمّل مرة وحدة (singleton) بدل استدعاء HTTP لكل chunk.
+  * كل الـ chunks تنعمل embedding بدفعة واحدة، و `add` واحد بدل واحد لكل chunk.
+  * PersistentClient بدل الـ client المؤقت — الفهرس يبقى بعد إعادة التشغيل.
+"""
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
 import chromadb
 from rank_bm25 import BM25Okapi
-from config import EMBEDDING_MODEL, COLLECTION_NAME
+
+from config import CHROMA_PATH, COLLECTION_NAME, EMBEDDING_MODEL
+
+_TOKEN_RE = re.compile(r"\w+", re.UNICODE)
+
+_embedder = None
+_client = None
 
 
-def bulid_index(chunks):
-    client = chromadb.Client()
+def tokenize(text):
+    return _TOKEN_RE.findall(text.lower())
 
+
+def get_embedder():
+    """تحميل كسول ومرة وحدة — تحميل النموذج يكلف ثواني، ما نريده مع كل طلب."""
+    global _embedder
+    if _embedder is None:
+        from fastembed import TextEmbedding
+
+        _embedder = TextEmbedding(model_name=EMBEDDING_MODEL)
+    return _embedder
+
+
+def embed_texts(texts):
+    """embedding بدفعة واحدة لكل النصوص. محلي بالكامل — صفر استدعاءات شبكة."""
+    if not texts:
+        return []
+    return [vec.tolist() for vec in get_embedder().embed(list(texts))]
+
+
+def get_client():
+    global _client
+    if _client is None:
+        _client = chromadb.PersistentClient(path=CHROMA_PATH)
+    return _client
+
+
+def _get_collection():
     try:
-        client.delete_collection(COLLECTION_NAME)
-    except:
+        return get_client().get_or_create_collection(
+            COLLECTION_NAME, embedding_function=None
+        )
+    except TypeError:
+        return get_client().get_or_create_collection(COLLECTION_NAME)
+
+
+@dataclass
+class Index:
+    """كل ما يحتاجه الاسترجاع بمكان واحد، مع خريطة id→نص تكسر الاعتماد
+    الهش القديم على تطابق ترتيب `chunk_{i}` مع مواقع القائمة."""
+
+    collection: Any
+    bm25: Any
+    ids: list = field(default_factory=list)
+    chunks: list = field(default_factory=list)
+    text_by_id: dict = field(default_factory=dict)
+
+    def __len__(self):
+        return len(self.chunks)
+
+
+def _chunk_id(source, text):
+    digest = hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+    return f"{source}::{digest}"
+
+
+def bulid_index(chunks, source="doc", reset=False):
+    """يضيف الـ chunks للمجموعة الدائمة ويرجّع فهرساً محدّثاً.
+
+    reset=True يمسح كل شي ويعيد البناء من الصفر (السلوك القديم).
+    الافتراضي إضافي — رفع ملف جديد ما يمسح الملفات السابقة.
+    """
+    if reset:
+        try:
+            get_client().delete_collection(COLLECTION_NAME)
+        except Exception:
+            pass
+
+    collection = _get_collection()
+
+    if chunks:
+        # ids مبنية على hash المحتوى: upsert نفس الملف مرتين ما يكرر البيانات
+        ids, texts, seen = [], [], set()
+        for ch in chunks:
+            cid = _chunk_id(source, ch)
+            if cid in seen:
+                continue
+            seen.add(cid)
+            ids.append(cid)
+            texts.append(ch)
+
+        embeddings = embed_texts(texts)
+
+        batch = 1000  # Chroma يحدد سقفاً لحجم الدفعة
+        for i in range(0, len(ids), batch):
+            collection.upsert(
+                ids=ids[i : i + batch],
+                embeddings=embeddings[i : i + batch],
+                documents=texts[i : i + batch],
+                metadatas=[{"source": source}] * len(ids[i : i + batch]),
+            )
+
+    return load_index(collection)
+
+
+def load_index(collection=None):
+    """يبني الفهرس من محتوى Chroma الموجود — يُستدعى عند إقلاع السيرفر
+    حتى ما نفقد الفهرس بإعادة التشغيل."""
+    collection = collection or _get_collection()
+
+    stored = collection.get(include=["documents"])
+    ids = stored.get("ids") or []
+    docs = stored.get("documents") or []
+
+    pairs = [(i, d) for i, d in zip(ids, docs) if d]
+    ids = [i for i, _ in pairs]
+    docs = [d for _, d in pairs]
+
+    bm25 = BM25Okapi([tokenize(d) for d in docs]) if docs else None
+
+    return Index(
+        collection=collection,
+        bm25=bm25,
+        ids=ids,
+        chunks=docs,
+        text_by_id=dict(pairs),
+    )
+
+
+def reset_index():
+    """يمسح المجموعة بالكامل ويرجّع فهرساً فارغاً.
+
+    ضروري لأن الرفع صار تراكمياً: بدون هذا تبقى مستندات قديمة بالفهرس
+    وتتسرب لنتائج البحث.
+    """
+    try:
+        get_client().delete_collection(COLLECTION_NAME)
+    except Exception:
         pass
-
-    collection = client.create_collection(COLLECTION_NAME)
-
-    for i, ch in enumerate(chunks):
-        response = ollama.embeddings(
-            model=EMBEDDING_MODEL,
-            prompt=ch
-        )
-
-        collection.add(
-            ids=[f"chunk_{i}"],
-            embeddings=[response["embedding"]],
-            documents=[ch]
-        )
-
-    tokenized = [chunk.lower().split() for chunk in chunks]
-    bm25 = BM25Okapi(tokenized)
-
-    ollama.embeddings(model=EMBEDDING_MODEL, keep_alive=0)
-
-    return collection, bm25
+    return load_index()

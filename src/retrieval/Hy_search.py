@@ -1,46 +1,54 @@
-import ollama
-from config import EMBEDDING_MODEL, SEARCH_TOP_N, RRF_K
+"""بحث هجين (دلالي + كلمات مفتاحية) مدموج بـ RRF.
+
+كل هذه المرحلة صارت محلية بالكامل: صفر استدعاءات شبكة.
+كل استعلامات التوسيع تنعمل لها embedding بدفعة واحدة، وChroma يستقبلها
+كلها بـ query واحد بدل حلقة تكرر استدعاء لكل استعلام.
+"""
+
+from config import CANDIDATE_POOL_N, RRF_K, SEARCH_TOP_N
+from src.retrieval.embedder import embed_texts, tokenize
 
 
-def reciprocal_rank_fusion(semantic_result, keyword_result, k=RRF_K):
+def reciprocal_rank_fusion(ranked_lists, k=RRF_K):
+    """يدمج عدة قوائم مرتّبة من المعرّفات بصيغة RRF القياسية."""
     scores = {}
-
-    for rank, doc in enumerate(semantic_result):
-        scores[doc] = scores.get(doc, 0) + 1 / (1 + rank + k)
-
-    for rank, doc in enumerate(keyword_result):
-        scores[doc] = scores.get(doc, 0) + 1 / (1 + rank + k)
-
-    sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-    return [doc for doc, score in sorted_docs]
+    for ranked in ranked_lists:
+        for rank, doc_id in enumerate(ranked):
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank + 1)
+    return [doc_id for doc_id, _ in sorted(scores.items(), key=lambda x: x[1], reverse=True)]
 
 
-def hybrid_search(question, bm25, chunks, collection, n=SEARCH_TOP_N):
-    q_embedding = ollama.embeddings(
-        model=EMBEDDING_MODEL,
-        prompt=question
-    )["embedding"]
+def multi_hybrid_search(queries, index, n=SEARCH_TOP_N, pool=CANDIDATE_POOL_N):
+    """يرجّع مجموعة مرشحين مدموجة من كل الاستعلامات."""
+    if not index or not index.chunks:
+        return []
 
-    semantic_result = collection.query(
-        query_embeddings=[q_embedding],
-        n_results=n * 2
-    )
-    semantic_ids = semantic_result['ids'][0]
+    queries = [q for q in queries if q and q.strip()]
+    if not queries:
+        return []
 
-    tokens = question.lower().split()
-    scores = bm25.get_scores(tokens)
+    per_query = min(n * 2, len(index.chunks))
+    ranked_lists = []
 
-    top_indics = sorted(
-        range(len(scores)),
-        key=lambda i: scores[i],
-        reverse=True
-    )[:n * 2]
+    # --- الجانب الدلالي: embedding بدفعة واحدة + استعلام Chroma واحد ---
+    embeddings = embed_texts(queries)
+    result = index.collection.query(query_embeddings=embeddings, n_results=per_query)
+    ranked_lists.extend(result.get("ids") or [])
 
-    keyword_ids = [f"chunk_{word_id}" for word_id in top_indics]
+    # --- جانب الكلمات المفتاحية: BM25 بايثون خالص، كلفته صفر ---
+    if index.bm25 is not None:
+        for query in queries:
+            tokens = tokenize(query)
+            if not tokens:
+                continue
+            scores = index.bm25.get_scores(tokens)
+            top = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:per_query]
+            ranked_lists.append([index.ids[i] for i in top if scores[i] > 0])
 
-    fused = reciprocal_rank_fusion(semantic_ids, keyword_ids)
-    top_id = fused[:n]
+    fused = reciprocal_rank_fusion(ranked_lists)
+    return [index.text_by_id[i] for i in fused[:pool] if i in index.text_by_id]
 
-    ollama.embeddings(model=EMBEDDING_MODEL, keep_alive=0)
 
-    return [chunks[int(i.split("_")[1])] for i in top_id]
+def hybrid_search(question, index, n=SEARCH_TOP_N):
+    """واجهة الاستعلام المفرد — محفوظة للتوافق."""
+    return multi_hybrid_search([question], index, n=n, pool=n)

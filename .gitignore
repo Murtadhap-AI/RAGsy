@@ -1,7 +1,6 @@
 # البيانات — لا ترفعها على GitHub
-data/*.md
-data/*.txt
-data/*.pdf
+data/*
+!data/.gitkeep
 
 # Python
 __pycache__/
