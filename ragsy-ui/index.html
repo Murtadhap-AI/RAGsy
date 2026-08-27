@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <title>Chat Bot Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      // Theme and language are applied before first paint: otherwise a light
+      // user sees a dark flash, and an Arabic user sees the layout snap from
+      // LTR to RTL once React mounts.
+      (function () {
+        var root = document.documentElement;
+
+        try {
+          var storedTheme = localStorage.getItem("cba-theme");
+          root.setAttribute(
+            "data-theme",
+            storedTheme ||
+              (window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark")
+          );
+        } catch (e) {
+          root.setAttribute("data-theme", "dark");
+        }
+
+        try {
+          var storedLang = localStorage.getItem("cba-lang");
+          var lang =
+            storedLang ||
+            ((navigator.language || "en").toLowerCase().indexOf("ar") === 0
+              ? "ar"
+              : "en");
+          root.setAttribute("lang", lang);
+          root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+        } catch (e) {
+          root.setAttribute("lang", "en");
+          root.setAttribute("dir", "ltr");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

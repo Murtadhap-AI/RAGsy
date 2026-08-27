@@ -44,6 +44,11 @@ CANDIDATE_POOL_N = _int("CANDIDATE_POOL_N", 12)  # المرشحون اللي ي�
 RERANK_TOP_N = _int("RERANK_TOP_N", 4)
 MULTI_QUERY_N = _int("MULTI_QUERY_N", 3)
 
+# أسئلة "شنو هذا الملف / لخّصه" تحتاج سياق أوسع وأكثر تنوعاً من سؤال محدد.
+# مضبوطة حتى الطلب النهائي يبقى تحت حد الـ TPM المتقشّف مال Groq المجاني (8000).
+OVERVIEW_POOL_N = _int("OVERVIEW_POOL_N", 16)
+OVERVIEW_TOP_N = _int("OVERVIEW_TOP_N", 7)
+
 # --- التخزين ---
 CHROMA_PATH = os.getenv("CHROMA_PATH", "chroma")
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "pharma")

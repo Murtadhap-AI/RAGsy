@@ -40,7 +40,7 @@ async def main():
     totals = []
     for q in QUESTIONS:
         start = time.perf_counter()
-        passages = await build_context(index, q)
+        passages, intent, _ = await build_context(index, q)
         retrieval = time.perf_counter() - start
 
         start = time.perf_counter()
@@ -48,7 +48,7 @@ async def main():
         total = retrieval + (time.perf_counter() - start)
         totals.append(total)
 
-        print(f"س: {q}")
+        print(f"س: {q}  [{intent}]")
         print(f"   استرجاع+rerank: {retrieval:5.2f}s | الإجمالي: {total:5.2f}s | مقاطع: {len(passages)}")
         print(f"   ج: {answer[:120].replace(chr(10), ' ')}...")
         print()

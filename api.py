@@ -2,8 +2,10 @@ import asyncio
 import json
 import os
 from contextlib import asynccontextmanager
+from typing import List, Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -27,9 +29,22 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="AdvanceRAG", lifespan=lifespan)
 
+# واجهة ragsy-ui تعمل على أصل مختلف (5173) — بدون هذا المتصفح يحجب كل طلب.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
 
 class AskRequest(BaseModel):
     question: str
+    # أسماء المستندات اللي نحصر البحث بيها. غياب الحقل أو قائمة فارغة = كل المستندات.
+    sources: Optional[List[str]] = None
 
 
 def _index():
@@ -39,6 +54,19 @@ def _index():
     return index
 
 
+def _clean_sources(index, requested):
+    """يصفّي المصادر المطلوبة على الموجود بالفهرس فعلاً.
+
+    None (أو ما بقي منها شي بعد التصفية) = بحث بكل المستندات — تدهور
+    آمن لو الواجهة أرسلت اختياراً قديماً لمستند انحذف.
+    """
+    if not requested:
+        return None
+    known = set(index.source_by_id.values())
+    picked = [s for s in requested if s in known]
+    return picked or None
+
+
 @app.get("/")
 async def health():
     index = _state.get("index")
@@ -46,6 +74,11 @@ async def health():
         "status": "ok",
         "indexed_chunks": len(index) if index else 0,
         "supported_formats": SUPPORTED_EXTENSIONS,
+        # قائمة المستندات المفهرسة — الواجهة تقراها لعرض خيارات حصر البحث
+        "documents": (
+            [{"source": s, "chunks": n} for s, n in index.source_counts().items()]
+            if index else []
+        ),
     }
 
 
@@ -99,8 +132,9 @@ async def reset():
 @app.post("/ask")
 async def ask_endpoint(body: AskRequest):
     index = _index()
+    sources = _clean_sources(index, body.sources)
     try:
-        answer = await ask_question(index, body.question)
+        answer = await ask_question(index, body.question, sources)
     except HTTPException:
         raise
     except Exception as exc:
@@ -112,10 +146,11 @@ async def ask_endpoint(body: AskRequest):
 @app.post("/ask/stream")
 async def ask_stream_endpoint(body: AskRequest):
     index = _index()
+    sources = _clean_sources(index, body.sources)
 
     async def events():
         try:
-            async for piece in ask_question_stream(index, body.question):
+            async for piece in ask_question_stream(index, body.question, sources):
                 yield f"data: {json.dumps({'delta': piece}, ensure_ascii=False)}\n\n"
         except Exception as exc:
             yield f"data: {json.dumps({'error': str(exc)}, ensure_ascii=False)}\n\n"

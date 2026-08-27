@@ -1,0 +1,185 @@
+.sidebar-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+/* ── Status chip (read-only, sits beside the settings button) ────────── */
+.sidebar-menu__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sidebar-menu__status > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-menu__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--text-dim);
+}
+
+.sidebar-menu__status--ready {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+
+.sidebar-menu__status--ready .sidebar-menu__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sidebar-menu__status--offline {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.sidebar-menu__status--offline .sidebar-menu__dot {
+  background: var(--error);
+  box-shadow: 0 0 0 3px var(--error-soft);
+}
+
+.sidebar-menu__status--probing .sidebar-menu__dot {
+  animation: status-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Settings button (opens the menu) ───────────────────────────────── */
+.sidebar-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-dim);
+}
+
+.sidebar-menu__trigger:hover,
+.sidebar-menu__trigger[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+  opacity: 1;
+}
+
+/* ── Menu panel: fixed-position portal, opens upward ────────────────── */
+.sidebar-menu__panel {
+  position: fixed;
+  z-index: 200;
+  width: 224px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--composer-bg);
+  box-shadow: var(--shadow-lg, 0 16px 40px -12px rgba(0, 0, 0, 0.4));
+  transform-origin: bottom left;
+}
+
+.sidebar-menu__panel[dir="rtl"] {
+  transform-origin: bottom right;
+}
+
+.sidebar-menu__label {
+  margin: 4px 8px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sidebar-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: start;
+}
+
+.sidebar-menu__row:hover:not(:disabled) {
+  background: var(--surface-hover);
+  opacity: 1;
+}
+
+.sidebar-menu__row:disabled {
+  opacity: 0.4;
+}
+
+.sidebar-menu__row.is-active {
+  color: var(--accent);
+  cursor: default;
+}
+
+.sidebar-menu__row--danger:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.sidebar-menu__divider {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--border);
+}
+
+/* ── Collapsed rail: just the settings button ──────────────────────── */
+.sidebar-menu--rail {
+  justify-content: center;
+}
+
+.sidebar-menu--rail .sidebar-menu__trigger {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.sidebar-menu--rail .sidebar-menu__trigger:hover,
+.sidebar-menu--rail .sidebar-menu__trigger[aria-expanded="true"] {
+  background: var(--surface-hover);
+}
+
+/* The rail button carries the status colour since the chip is hidden here */
+.sidebar-menu--rail .sidebar-menu__trigger[data-state="ready"] {
+  color: var(--accent);
+}
+
+.sidebar-menu--rail .sidebar-menu__trigger[data-state="offline"] {
+  color: var(--error);
+}

@@ -26,10 +26,18 @@ print(f"بحث هجين (3 استعلامات): {time.perf_counter()-t:.3f}s →
 print(f"  أفضل نتيجة: {res[0][:110]}...")
 assert "Metformin" in res[0], "المرشح الأول لازم يذكر Metformin"
 
+# حصر النطاق بمستند: مصدر غير موجود → صفر، المصدر الصحيح → نفس النتيجة
+scoped_ghost = multi_hybrid_search(queries, index, sources={"ghost.md"})
+scoped_ok = multi_hybrid_search(queries, index, sources={"medications_database.md"})
+print(f"حصر النطاق: مصدر خاطئ → {len(scoped_ghost)}  |  مصدر صحيح → {len(scoped_ok)}")
+assert scoped_ghost == [], "مصدر غير موجود لازم يرجّع صفر مرشحين"
+assert scoped_ok and "Metformin" in scoped_ok[0], "الحصر بالمصدر الصحيح لازم يبقى يشتغل"
+
 # اختبار البقاء: نعيد التحميل من القرص كأن السيرفر أُعيد تشغيله
 reloaded = load_index()
 print(f"\nإعادة التحميل من القرص: {len(reloaded)} chunk  (بقاء الفهرس ✓)")
 assert len(reloaded) == len(index)
+assert set(reloaded.source_by_id.values()) == {"medications_database.md"}, "source_by_id لازم ينبني من metadata"
 
 r2 = multi_hybrid_search(["side effects of atorvastatin"], reloaded)
 print(f"  atorvastatin → {r2[0][:110]}...")

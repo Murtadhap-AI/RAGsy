@@ -12,6 +12,7 @@ import io
 import json
 import os
 import re
+import unicodedata
 from html.parser import HTMLParser
 
 
@@ -54,7 +55,84 @@ def _read_text(path):
         return f.read()
 
 
+_PDF_NO_TEXT = (
+    "ما انستخرج أي نص من الـ PDF — يمكن يكون صوراً ممسوحة ضوئياً ويحتاج OCR"
+)
+
+
+def _pdf_tables(page):
+    """يستخرج جداول الصفحة كصفوف نصية. `get_text` لحاله يهرس بنية الجدول.
+
+    `find_tables` عدّاء زيادة — يشوف تخطيط الشرائح جدولاً — فنمرّر بوابة صارمة:
+    الجدول لازم يكون ممتلئ أكثر من نصّه وفيه تنوّع فعلي بالمحتوى، وإلا نطنّشه
+    حتى ما يدخل ضجيج للفهرس."""
+    try:
+        found = page.find_tables()
+    except Exception:
+        return ""
+
+    parts = []
+    for table in getattr(found, "tables", []):
+        try:
+            rows = table.extract()
+        except Exception:
+            continue
+
+        cells = [
+            str(c).strip()
+            for row in rows
+            for c in row
+            if c is not None and str(c).strip()
+        ]
+        slots = sum(len(row) for row in rows)
+        if len(rows) < 2 or slots == 0:
+            continue
+        if len(cells) / slots < 0.6 or len(set(cells)) < 4:
+            continue
+
+        parts.append(
+            "\n".join(
+                " | ".join(str(c or "").strip() for c in row) for row in rows
+            )
+        )
+    return "\n\n".join(parts)
+
+
 def _read_pdf(path):
+    """PyMuPDF أولاً: يستخرج العربي والنص ثنائي الاتجاه بترتيب منطقي صحيح.
+    pypdf يبعثر العربي (يقرأ الـ glyphs بترتيب بصري معكوس)، فنخليه احتياطاً
+    للحالات اللي PyMuPDF مو موجود بيها أو ما طلّع نص."""
+    try:
+        import fitz  # PyMuPDF
+    except ImportError:
+        return _read_pdf_pypdf(path)
+
+    doc = fitz.open(path)
+    try:
+        if doc.needs_pass and not doc.authenticate(""):
+            raise ValueError("ملف PDF محمي بكلمة سر")
+
+        pages = []
+        for i, page in enumerate(doc, 1):
+            text = (page.get_text("text") or "").strip()
+            tables = _pdf_tables(page)
+            body = "\n\n".join(part for part in (text, tables) if part)
+            if body:
+                pages.append(f"--- Page {i} ---\n{body}")
+    finally:
+        doc.close()
+
+    if pages:
+        return "\n\n".join(pages)
+
+    # لا نص من PyMuPDF — نجرب pypdf ثم نستسلم
+    fallback = _read_pdf_pypdf(path, _strict=False)
+    if fallback.strip():
+        return fallback
+    raise ValueError(_PDF_NO_TEXT)
+
+
+def _read_pdf_pypdf(path, _strict=True):
     try:
         from pypdf import PdfReader
     except ImportError:
@@ -73,10 +151,8 @@ def _read_pdf(path):
         if text:
             pages.append(f"--- Page {i} ---\n{text}")
 
-    if not pages:
-        raise ValueError(
-            "ما انستخرج أي نص من الـ PDF — يمكن يكون صوراً ممسوحة ضوئياً ويحتاج OCR"
-        )
+    if not pages and _strict:
+        raise ValueError(_PDF_NO_TEXT)
     return "\n\n".join(pages)
 
 
@@ -212,6 +288,10 @@ def fr_schunks(filename):
         )
 
     text = reader(filename)
+
+    # NFKC يرجّع الحروف العربية بصيغة العرض (ﻣ ﺮ ﻫ ﻦ) لأصلها (م ر ه ن) حتى
+    # تطابق كتابة المستخدم بالـ embedding والـ BM25، ويوحّد الأرقام والليغاتشر.
+    text = unicodedata.normalize("NFKC", text)
 
     # توحيد نهايات الأسطر وتقليص الفراغات الزائدة اللي تطلع من PDF و Word
     text = text.replace("\r\n", "\n").replace("\r", "\n")

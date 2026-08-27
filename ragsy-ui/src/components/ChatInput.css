@@ -1,0 +1,24 @@
+/*
+ * The composer body itself is styled by the 21st.dev component with Tailwind
+ * utilities (see components/ui/multimodal-ai-chat-input.jsx). Only the dock
+ * around it lives here.
+ */
+.composer {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.composer__hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  opacity: 0.75;
+}
+
+@media (max-width: 767px) {
+  .composer__hint {
+    display: none;
+  }
+}

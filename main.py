@@ -17,12 +17,12 @@ def setup(file_name, reset=False):
     return bulid_index(chunks, source=source, reset=reset)
 
 
-async def ask_question(index, question):
-    return await ask(index, question)
+async def ask_question(index, question, sources=None):
+    return await ask(index, question, sources=sources)
 
 
-def ask_question_stream(index, question):
-    return ask_stream(index, question)
+def ask_question_stream(index, question, sources=None):
+    return ask_stream(index, question, sources=sources)
 
 
 async def _main():

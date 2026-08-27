@@ -8,7 +8,7 @@
 from config import FAST_MODEL, RERANK_TOP_N
 from src.llm.client import chat_json
 
-_MAX_PASSAGE_CHARS = 700  # نقص المقاطع الطويلة حتى يبقى الـ prompt صغير وسريع
+_MAX_PASSAGE_CHARS = 480  # نقص المقاطع حتى يبقى الـ prompt صغير وتحت حد الـ TPM
 
 
 def _build_prompt(question, candidates, top_n):

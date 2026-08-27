@@ -1,0 +1,314 @@
+{
+  "api.py": {
+    "mtime": 1787818395.087538,
+    "seen": 1787858681.758737,
+    "ast_hash": "a273dbc865c4a78632617c9f422bbbc8",
+    "semantic_hash": "a273dbc865c4a78632617c9f422bbbc8"
+  },
+  "config.py": {
+    "mtime": 1787823122.3614533,
+    "seen": 1787858681.7587426,
+    "ast_hash": "2c6e9c24117b7663e09947aea98c0e20",
+    "semantic_hash": "2c6e9c24117b7663e09947aea98c0e20"
+  },
+  "main.py": {
+    "mtime": 1787818369.1400902,
+    "seen": 1787858681.7587447,
+    "ast_hash": "af3b706f46367e8e5f489e69abf3d936",
+    "semantic_hash": "af3b706f46367e8e5f489e69abf3d936"
+  },
+  "ragsy-ui/components.json": {
+    "mtime": 1787815610.8283458,
+    "seen": 1787858681.758746,
+    "ast_hash": "da2fcece044d88c4a032504a3362f21f",
+    "semantic_hash": "da2fcece044d88c4a032504a3362f21f"
+  },
+  "ragsy-ui/package.json": {
+    "mtime": 1787815591.8284924,
+    "seen": 1787858681.7587469,
+    "ast_hash": "9c0a18528921779a123d9a6865c0127c",
+    "semantic_hash": "9c0a18528921779a123d9a6865c0127c"
+  },
+  "ragsy-ui/src/App.jsx": {
+    "mtime": 1787818557.7048407,
+    "seen": 1787858681.7587478,
+    "ast_hash": "0d422b859645be8cc8725f96b3774847",
+    "semantic_hash": "0d422b859645be8cc8725f96b3774847"
+  },
+  "ragsy-ui/src/components/ChatArea.jsx": {
+    "mtime": 1787817172.1706743,
+    "seen": 1787858681.758749,
+    "ast_hash": "9477d694ece1005c6c630456f6dbc9d2",
+    "semantic_hash": "9477d694ece1005c6c630456f6dbc9d2"
+  },
+  "ragsy-ui/src/components/ChatInput.jsx": {
+    "mtime": 1787817199.602101,
+    "seen": 1787858681.7587497,
+    "ast_hash": "d12a72a49ddd06ae19bdd7544c372f51",
+    "semantic_hash": "d12a72a49ddd06ae19bdd7544c372f51"
+  },
+  "ragsy-ui/src/components/GradientTracingBackground.tsx": {
+    "mtime": 1787815673.6824632,
+    "seen": 1787858681.7587504,
+    "ast_hash": "1aca24d541a9111b45800ffa45e667ce",
+    "semantic_hash": "1aca24d541a9111b45800ffa45e667ce"
+  },
+  "ragsy-ui/src/components/MessageBubble.jsx": {
+    "mtime": 1787852604.8336678,
+    "seen": 1787858681.7587512,
+    "ast_hash": "3067e7cac2c6fe08dd5608c0cd1bfdf5",
+    "semantic_hash": "3067e7cac2c6fe08dd5608c0cd1bfdf5"
+  },
+  "ragsy-ui/src/components/Sidebar.jsx": {
+    "mtime": 1787853351.029927,
+    "seen": 1787858681.758752,
+    "ast_hash": "6f8a49378cd76446bc0940b0cef4e3b5",
+    "semantic_hash": "6f8a49378cd76446bc0940b0cef4e3b5"
+  },
+  "ragsy-ui/src/components/SidebarMenu.jsx": {
+    "mtime": 1787854997.979371,
+    "seen": 1787858681.7587535,
+    "ast_hash": "da691a4ee281adcda0aeeb7b0ae2f42c",
+    "semantic_hash": "da691a4ee281adcda0aeeb7b0ae2f42c"
+  },
+  "ragsy-ui/src/components/Toast.jsx": {
+    "mtime": 1787817223.0681477,
+    "seen": 1787858681.7587545,
+    "ast_hash": "019ef2f7c5d8606cfb6015453edd41b7",
+    "semantic_hash": "019ef2f7c5d8606cfb6015453edd41b7"
+  },
+  "ragsy-ui/src/components/ui/gradient-tracing.tsx": {
+    "mtime": 1787815623.2152011,
+    "seen": 1787858681.7587554,
+    "ast_hash": "3a5fea30aad23c20ea655a7719406a18",
+    "semantic_hash": "3a5fea30aad23c20ea655a7719406a18"
+  },
+  "ragsy-ui/src/components/ui/multimodal-ai-chat-input.jsx": {
+    "mtime": 1787852145.3471687,
+    "seen": 1787858681.7587562,
+    "ast_hash": "82af943276eb34389bc3074fd59e6373",
+    "semantic_hash": "82af943276eb34389bc3074fd59e6373"
+  },
+  "ragsy-ui/src/hooks/useRAGsy.js": {
+    "mtime": 1787818930.030118,
+    "seen": 1787858681.7587569,
+    "ast_hash": "c3726715ee77c822e42bb616b2120f0d",
+    "semantic_hash": "c3726715ee77c822e42bb616b2120f0d"
+  },
+  "ragsy-ui/src/hooks/useStream.js": {
+    "mtime": 1787818533.3425474,
+    "seen": 1787858681.7587576,
+    "ast_hash": "8f7ccae3f1b5013d061f77404807d996",
+    "semantic_hash": "8f7ccae3f1b5013d061f77404807d996"
+  },
+  "ragsy-ui/src/hooks/useTheme.js": {
+    "mtime": 1787814890.23147,
+    "seen": 1787858681.7587583,
+    "ast_hash": "f73b2842a0544ccc4f6ca5b2d3211ecd",
+    "semantic_hash": "f73b2842a0544ccc4f6ca5b2d3211ecd"
+  },
+  "ragsy-ui/src/i18n/LanguageProvider.jsx": {
+    "mtime": 1787853096.9859936,
+    "seen": 1787858681.7587595,
+    "ast_hash": "08f82f932d9552b5ebd2499d28f75f83",
+    "semantic_hash": "08f82f932d9552b5ebd2499d28f75f83"
+  },
+  "ragsy-ui/src/i18n/translations.js": {
+    "mtime": 1787854408.9507122,
+    "seen": 1787858681.7587602,
+    "ast_hash": "4c3b81a5cc6393b90d82be9d2e558588",
+    "semantic_hash": "4c3b81a5cc6393b90d82be9d2e558588"
+  },
+  "ragsy-ui/src/lib/formats.js": {
+    "mtime": 1787814055.4990528,
+    "seen": 1787858681.7587607,
+    "ast_hash": "85569c3f4eb889b02b7d4c31264d9b02",
+    "semantic_hash": "85569c3f4eb889b02b7d4c31264d9b02"
+  },
+  "ragsy-ui/src/lib/messages.js": {
+    "mtime": 1787823233.1575735,
+    "seen": 1787858681.7587616,
+    "ast_hash": "ef166c29b808136f7ffdfb58ffdcbfa5",
+    "semantic_hash": "ef166c29b808136f7ffdfb58ffdcbfa5"
+  },
+  "ragsy-ui/src/lib/utils.js": {
+    "mtime": 1787813682.5693197,
+    "seen": 1787858681.758763,
+    "ast_hash": "d1c4afdedf414ae731f58a28173db977",
+    "semantic_hash": "d1c4afdedf414ae731f58a28173db977"
+  },
+  "ragsy-ui/src/main.jsx": {
+    "mtime": 1787813924.9203603,
+    "seen": 1787858681.7587638,
+    "ast_hash": "1230f91506b527f88385f57e3ff3f232",
+    "semantic_hash": "1230f91506b527f88385f57e3ff3f232"
+  },
+  "ragsy-ui/src/vite-env.d.ts": {
+    "mtime": 1787815739.3180518,
+    "seen": 1787858681.7587645,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
+    "semantic_hash": "0352474ba2918efe13895edbc3780d94"
+  },
+  "ragsy-ui/tsconfig.json": {
+    "mtime": 1787815724.905166,
+    "seen": 1787858681.7587655,
+    "ast_hash": "1dbb51461996aae5a35b1f21e15b498a",
+    "semantic_hash": "1dbb51461996aae5a35b1f21e15b498a"
+  },
+  "ragsy-ui/vite.config.js": {
+    "mtime": 1787813690.6788256,
+    "seen": 1787858681.7587664,
+    "ast_hash": "260b35c338dec50b453853f4f7a86dc2",
+    "semantic_hash": "260b35c338dec50b453853f4f7a86dc2"
+  },
+  "scripts/bench.py": {
+    "mtime": 1787821310.3884306,
+    "seen": 1787858681.7587671,
+    "ast_hash": "119ac8fc4a88e77bc26a278ab3566ed5",
+    "semantic_hash": "119ac8fc4a88e77bc26a278ab3566ed5"
+  },
+  "scripts/check_llm.py": {
+    "mtime": 1787776615.8262432,
+    "seen": 1787858681.758768,
+    "ast_hash": "dc8711e842cf5b3594dcbb01813a515c",
+    "semantic_hash": "dc8711e842cf5b3594dcbb01813a515c"
+  },
+  "scripts/screenshot_tester.py": {
+    "mtime": 1787851597.171953,
+    "seen": 1787858681.7587688,
+    "ast_hash": "d2cce479c031f181b69d0e1c0c7534bb",
+    "semantic_hash": "d2cce479c031f181b69d0e1c0c7534bb"
+  },
+  "scripts/selftest_local.py": {
+    "mtime": 1787818405.0961206,
+    "seen": 1787858681.7587698,
+    "ast_hash": "c8ddca5fc12c9ad87c6d420b137f70fa",
+    "semantic_hash": "c8ddca5fc12c9ad87c6d420b137f70fa"
+  },
+  "scripts/selftest_rerank.py": {
+    "mtime": 1787776615.8339493,
+    "seen": 1787858681.7587705,
+    "ast_hash": "366f1a5bf86629da6d9ffbf528283747",
+    "semantic_hash": "366f1a5bf86629da6d9ffbf528283747"
+  },
+  "src/__init__.py": {
+    "mtime": 1786701927.828653,
+    "seen": 1787858681.7587712,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/generation/__init__.py": {
+    "mtime": 1786702515.2464237,
+    "seen": 1787858681.7587721,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/generation/answer.py": {
+    "mtime": 1787823156.5232775,
+    "seen": 1787858681.758773,
+    "ast_hash": "b4b90665bd64dce4c02e2192480eecb0",
+    "semantic_hash": "b4b90665bd64dce4c02e2192480eecb0"
+  },
+  "src/generation/interpret.py": {
+    "mtime": 1787821193.4112747,
+    "seen": 1787858681.7587738,
+    "ast_hash": "e642191b517400168d0cba1987793aa3",
+    "semantic_hash": "e642191b517400168d0cba1987793aa3"
+  },
+  "src/generation/query_expansion.py": {
+    "mtime": 1787821236.6432793,
+    "seen": 1787858681.7587745,
+    "ast_hash": "66bce249a27e92a097c0768203a125f2",
+    "semantic_hash": "66bce249a27e92a097c0768203a125f2"
+  },
+  "src/ingestion/__init__.py": {
+    "mtime": 1786702031.7002628,
+    "seen": 1787858681.7587752,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/ingestion/chunker.py": {
+    "mtime": 1787776615.8339493,
+    "seen": 1787858681.758776,
+    "ast_hash": "e00cbef3e95f9530f66d45f9b32a33a4",
+    "semantic_hash": "e00cbef3e95f9530f66d45f9b32a33a4"
+  },
+  "src/ingestion/loader.py": {
+    "mtime": 1787823479.6559126,
+    "seen": 1787858681.7587771,
+    "ast_hash": "6ea74e69c765c9ffa0ce93798f4cd612",
+    "semantic_hash": "6ea74e69c765c9ffa0ce93798f4cd612"
+  },
+  "src/llm/__init__.py": {
+    "mtime": 1787776615.8339493,
+    "seen": 1787858681.7587779,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/llm/client.py": {
+    "mtime": 1787776615.8339493,
+    "seen": 1787858681.7587786,
+    "ast_hash": "a996d93610dcc449870f329c48bf8078",
+    "semantic_hash": "a996d93610dcc449870f329c48bf8078"
+  },
+  "src/retrieval/Hy_search.py": {
+    "mtime": 1787818350.5168145,
+    "seen": 1787858681.7587793,
+    "ast_hash": "b305e071408b69efbeb7717183acd981",
+    "semantic_hash": "b305e071408b69efbeb7717183acd981"
+  },
+  "src/retrieval/__init__.py": {
+    "mtime": 1786702213.9508705,
+    "seen": 1787858681.758785,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/retrieval/embedder.py": {
+    "mtime": 1787818334.6145034,
+    "seen": 1787858681.7587857,
+    "ast_hash": "a81e9fb4f30ceec2c5a56b7e2947174f",
+    "semantic_hash": "a81e9fb4f30ceec2c5a56b7e2947174f"
+  },
+  "src/retrieval/reranker.py": {
+    "mtime": 1787823170.0143206,
+    "seen": 1787858681.7587867,
+    "ast_hash": "cfa70f3937e903bb0dbd07a36cee1b3a",
+    "semantic_hash": "cfa70f3937e903bb0dbd07a36cee1b3a"
+  },
+  "CLAUDE.md": {
+    "mtime": 1787851063.503511,
+    "seen": 1787858681.7587876,
+    "ast_hash": "d116965c308a44ffb382387ad833aa98",
+    "semantic_hash": "d116965c308a44ffb382387ad833aa98"
+  },
+  "README.md": {
+    "mtime": 1787776615.8262432,
+    "seen": 1787858681.7587886,
+    "ast_hash": "e7f0eebe08d627572626c9db635f4014",
+    "semantic_hash": "e7f0eebe08d627572626c9db635f4014"
+  },
+  "Requirements.txt": {
+    "mtime": 1787821136.6139,
+    "seen": 1787858681.7587893,
+    "ast_hash": "e4876ff3703c528b646b79f2716866f4",
+    "semantic_hash": "e4876ff3703c528b646b79f2716866f4"
+  },
+  "ragsy-ui/README.md": {
+    "mtime": 1787814230.8903785,
+    "seen": 1787858681.7587903,
+    "ast_hash": "80764fe802f3a276fb95b678683c5f05",
+    "semantic_hash": "80764fe802f3a276fb95b678683c5f05"
+  },
+  "ragsy-ui/index.html": {
+    "mtime": 1787817117.374032,
+    "seen": 1787858681.758791,
+    "ast_hash": "71f8bb20b8a9de8e00a0c6aa8ef7bf22",
+    "semantic_hash": "71f8bb20b8a9de8e00a0c6aa8ef7bf22"
+  },
+  "ui_check.png": {
+    "mtime": 1787855147.3916276,
+    "seen": 1787858681.7587917,
+    "ast_hash": "ad133deeaf06b3222259af8f24817dee",
+    "semantic_hash": "ad133deeaf06b3222259af8f24817dee"
+  }
+}

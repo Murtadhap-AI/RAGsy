@@ -1,0 +1,26 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app__shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: none;
+  padding: 9px 16px;
+  background: var(--error-soft);
+  border-bottom: 1px solid var(--error);
+  color: var(--error-text);
+  font-size: 13px;
+  text-align: center;
+}

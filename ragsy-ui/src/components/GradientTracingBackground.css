@@ -1,0 +1,27 @@
+.trace-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* GradientTracing draws its base path with stroke="currentColor", so the
+   * static line follows the theme from here. */
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+
+:root[data-theme="light"] .trace-bg {
+  opacity: 0.4;
+}
+
+.trace-bg__line {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+/* The traces are decoration behind the transcript — never let one intercept
+ * a click or add a scrollbar. */
+.trace-bg__line > div {
+  pointer-events: none;
+}

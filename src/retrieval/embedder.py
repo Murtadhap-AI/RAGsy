@@ -62,16 +62,28 @@ def _get_collection():
 @dataclass
 class Index:
     """كل ما يحتاجه الاسترجاع بمكان واحد، مع خريطة id→نص تكسر الاعتماد
-    الهش القديم على تطابق ترتيب `chunk_{i}` مع مواقع القائمة."""
+    الهش القديم على تطابق ترتيب `chunk_{i}` مع مواقع القائمة.
+
+    `source_by_id` تربط كل مقطع بالمستند اللي طلع منه — تخدم حصر البحث
+    بمستند محدد وعرض قائمة المستندات بالواجهة."""
 
     collection: Any
     bm25: Any
     ids: list = field(default_factory=list)
     chunks: list = field(default_factory=list)
     text_by_id: dict = field(default_factory=dict)
+    source_by_id: dict = field(default_factory=dict)
 
     def __len__(self):
         return len(self.chunks)
+
+    def source_counts(self):
+        """مصدر → عدد مقاطعه بالفهرس، بترتيب الاسم."""
+        counts = {}
+        for cid in self.ids:
+            src = self.source_by_id.get(cid, "?")
+            counts[src] = counts.get(src, 0) + 1
+        return dict(sorted(counts.items()))
 
 
 def _chunk_id(source, text):
@@ -123,13 +135,23 @@ def load_index(collection=None):
     حتى ما نفقد الفهرس بإعادة التشغيل."""
     collection = collection or _get_collection()
 
-    stored = collection.get(include=["documents"])
+    stored = collection.get(include=["documents", "metadatas"])
     ids = stored.get("ids") or []
     docs = stored.get("documents") or []
+    metas = stored.get("metadatas") or []
 
-    pairs = [(i, d) for i, d in zip(ids, docs) if d]
-    ids = [i for i, _ in pairs]
-    docs = [d for _, d in pairs]
+    # نحاذي الأطوال يدوياً — بيانات قديمة ممكن تكون بلا metadata أصلاً
+    rows = []
+    for pos, cid in enumerate(ids):
+        text = docs[pos] if pos < len(docs) else None
+        if not text:
+            continue
+        meta = metas[pos] if pos < len(metas) else None
+        source = (meta or {}).get("source") or "?"
+        rows.append((cid, text, source))
+
+    ids = [cid for cid, _, _ in rows]
+    docs = [text for _, text, _ in rows]
 
     bm25 = BM25Okapi([tokenize(d) for d in docs]) if docs else None
 
@@ -138,7 +160,8 @@ def load_index(collection=None):
         bm25=bm25,
         ids=ids,
         chunks=docs,
-        text_by_id=dict(pairs),
+        text_by_id={cid: text for cid, text, _ in rows},
+        source_by_id={cid: source for cid, _, source in rows},
     )
 
 
